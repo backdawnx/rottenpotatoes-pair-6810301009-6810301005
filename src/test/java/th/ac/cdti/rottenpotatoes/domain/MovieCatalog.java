@@ -2,6 +2,7 @@ package th.ac.cdti.rottenpotatoes.domain;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Comparator;
 
 public final class MovieCatalog {
     private final List<Movie> movies;
@@ -11,18 +12,24 @@ public final class MovieCatalog {
     }
 
     public List<Movie> byRating(Rating rating) {
-        return List.of();
+        return movies.stream()
+                .filter(movie -> movie.rating() == rating)
+                .sorted().toList(); // ใช compareTo ของ Movie
     }
 
     public List<String> titlesSorted() {
-        return List.of();
+        return movies.stream().sorted().map(Movie::title).toList();
     }
 
     public List<Movie> newestFirst(int limit) {
-        return List.of();
+        return movies.stream()
+                .sorted(Comparator.comparing(Movie::releaseDate).reversed())
+                .limit(limit).toList();
     }
 
     public Optional<Movie> findByTitle(String title) {
-        return Optional.empty();
+        return movies.stream()
+                .filter(movie -> movie.title().equalsIgnoreCase(title))
+                .findFirst();
     }
 }
