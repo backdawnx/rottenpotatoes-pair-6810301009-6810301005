@@ -1,4 +1,18 @@
 package th.ac.cdti.rottenpotatoes.domain;
 
-public class MoviegoerTest {
+import java.util.Objects;
+
+public record Moviegoer(String name, String email) {
+    public Moviegoer {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(email, "email");
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("name must not be blank");
+        }
+        if (email.isBlank() || !email.contains("@")) {
+            throw new IllegalArgumentException("email must contain @");
+        }
+        name = name.strip();
+        email = email.strip();
+    }
 }
