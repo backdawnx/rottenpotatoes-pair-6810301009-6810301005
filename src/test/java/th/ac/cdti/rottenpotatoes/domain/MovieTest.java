@@ -2,9 +2,14 @@ package th.ac.cdti.rottenpotatoes.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.time.LocalDate;
+
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovieTest {
     @Test
@@ -63,5 +68,21 @@ class MovieTest {
     void nullDescriptionBecomesEmpty() {
         Movie movie = new Movie("Aladdin", Rating.G, null, LocalDate.of(1992, 11, 25));
         assertThat(movie.description()).isEmpty();
+    }
+
+    @ParameterizedTest(name = "unrated movie released {0}: rejected = {1}")
+    @CsvSource({
+            "1968-10-31, false",
+            "1968-11-01, true",
+            "1997-12-20, true"
+    })
+    void unratedMovieAtBoundaries(LocalDate releaseDate, boolean rejected) {
+        ThrowingCallable create = () -> new Movie("Aladdin", null, "desc", releaseDate);
+
+        if (rejected) {
+            assertThatThrownBy(create).isInstanceOf(IllegalArgumentException.class);
+        } else {
+            assertThatCode(create).doesNotThrowAnyException();
+        }
     }
 }
