@@ -8,4 +8,5 @@ In the full list the newest movies come first.
 ## Constraints
 The ratings are exactly G, PG, PG-13, R and NC-17. No login and no personal data.
 ## Open questions
-What should the parent see when no movie has t
+What should the parent see when no movie has the chosen rating?
+Can the parent pick more than one rating at a time?
