@@ -14,7 +14,10 @@ import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Web layer for the movie catalog: lists movies and handles the "new movie" form. */
+/**
+ * Web layer for the movie catalog: lists and shows movies, and handles the forms that add, edit
+ * and delete them.
+ */
 @Controller
 @RequestMapping("/movies")
 public class MoviesController {
@@ -66,5 +69,42 @@ public class MoviesController {
   public String show(@PathVariable long id, Model model) {
     model.addAttribute("movie", movies.get(id));
     return "movies/show";
+  }
+
+  /** Shows the edit form filled with the stored movie. */
+  @GetMapping("/{id}/edit")
+  public String editForm(@PathVariable long id, Model model) {
+    model.addAttribute("movieId", id);
+    model.addAttribute("movieForm", MovieForm.from(movies.get(id)));
+    return "movies/edit";
+  }
+
+  /**
+   * Saves a valid edit and redirects to the detail page (Post/Redirect/Get). An invalid form is
+   * shown again with its field errors, and nothing is saved.
+   */
+  @PostMapping("/{id}")
+  public String update(
+      @PathVariable long id,
+      @Valid @ModelAttribute("movieForm") MovieForm form,
+      BindingResult errors, // must directly follow the validated parameter
+      Model model,
+      RedirectAttributes redirect) {
+    if (errors.hasErrors()) {
+      model.addAttribute("movieId", id);
+      return "movies/edit";
+    }
+    StoredMovie saved = movies.update(id, form.toMovie());
+    redirect.addFlashAttribute("notice",
+        "Movie '%s' was updated.".formatted(saved.movie().title()));
+    return "redirect:/movies/" + id;
+  }
+
+  /** Deletes the movie and redirects to the list. */
+  @PostMapping("/{id}/delete")
+  public String delete(@PathVariable long id, RedirectAttributes redirect) {
+    movies.delete(id);
+    redirect.addFlashAttribute("notice", "Movie %d was deleted.".formatted(id));
+    return "redirect:/movies";
   }
 }
